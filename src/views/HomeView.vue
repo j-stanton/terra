@@ -1,148 +1,102 @@
 <template>
-  <div class="container-fluid px-4">
-    <!-- Hero Section -->
-    <div class="row py-5 mb-5 text-center">
-      <div class="col-lg-12">
-        <h1 class="display-4 fw-bold mb-3">
-          <span class="accent-text">GenoQuiz</span>
-        </h1>
-        <p class="lead text-muted">Master the world's geography with our interactive quiz games</p>
-      </div>
-    </div>
+  <div class="container">
+    <header class="text-center py-4">
+      <h1 class="display-5 fw-bold"><span class="accent">Geno</span>Quiz</h1>
+      <p class="lead text-secondary mb-0">How well do you really know the world?</p>
+    </header>
 
-    <!-- Call-to-Action -->
-    <div class="row mb-5 justify-content-center">
-      <div class="col-lg-8">
-        <div class="alert alert-info bg-secondary border-0 text-center py-4">
-          <h4 class="mb-2">Ready to challenge yourself?</h4>
-          <p class="mb-0 text-muted">Scroll down to select a game and begin your geography adventure.</p>
+    <router-link :to="`/game/${daily.id}`" class="panel daily mb-4">
+      <span class="icon">{{ daily.icon }}</span>
+      <span class="flex-grow-1">
+        <strong class="h4 d-block mb-1">{{ daily.name }}</strong>
+        <span class="text-secondary">{{ daily.description }}</span>
+      </span>
+      <span class="status">{{ dailyStatus }}</span>
+    </router-link>
+
+    <section v-for="group in groups" :key="group.id" class="mb-4">
+      <h2 class="label mb-3">{{ group.title }}</h2>
+      <div class="row g-3">
+        <div v-for="game in group.games" :key="game.id" class="col-sm-6 col-lg-3">
+          <router-link :to="`/game/${game.id}`" class="panel card-link">
+            <span class="icon">{{ game.icon }}</span>
+            <strong>{{ game.name }}</strong>
+            <span class="text-secondary small">{{ game.tagline }}</span>
+          </router-link>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Game Selection Grid -->
-    <div class="row g-4 mb-5">
-      <div class="col-md-6 col-lg-4" v-for="game in games" :key="game.id">
-        <div class="card game-card h-100 border-secondary bg-dark">
-          <div class="card-body d-flex flex-column">
-            <div class="game-icon mb-3 text-center">
-              <i :class="game.icon" class="fs-1 accent-text"></i>
-            </div>
-            <h5 class="card-title text-center">{{ game.name }}</h5>
-            <p class="card-text text-muted flex-grow-1">{{ game.description }}</p>
-            <div class="d-grid mt-3">
-              <router-link 
-                :to="`/game/${game.type}`" 
-                class="btn btn-outline-primary accent-btn"
-                @click="startGame(game.type)"
-              >
-                Play Game
-              </router-link>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Features Section -->
-    <div class="row py-5 border-top border-secondary">
-      <div class="col-md-4 text-center mb-4">
-        <h6 class="text-uppercase accent-text mb-2">🌍 Global Coverage</h6>
-        <p class="text-muted">Quiz on countries, capitals, and flags from around the world.</p>
-      </div>
-      <div class="col-md-4 text-center mb-4">
-        <h6 class="text-uppercase accent-text mb-2">⚡ Interactive Maps</h6>
-        <p class="text-muted">Click on maps to identify countries and test your knowledge.</p>
-      </div>
-      <div class="col-md-4 text-center mb-4">
-        <h6 class="text-uppercase accent-text mb-2">📊 Track Progress</h6>
-        <p class="text-muted">Monitor your score and improve your geography skills over time.</p>
-      </div>
-    </div>
+    <p class="text-center text-secondary mt-4">
+      You know <strong>{{ stats.knownCodes.length }}</strong> of {{ COUNTRIES.length }} countries so far.
+      <router-link to="/atlas">Explore the atlas</router-link>
+    </p>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { useGameStore } from '../stores/gameStore'
+import { computed } from 'vue'
+import { GAMES, gameById } from '../games/catalog'
+import { COUNTRIES } from '../data'
+import { dateKey, streak } from '../lib/daily'
+import { useStatsStore } from '../stores/statsStore'
 
-const gameStore = useGameStore()
+const stats = useStatsStore()
+const daily = gameById.daily
 
-const games = ref([
-  {
-    id: 1,
-    name: 'World Countries',
-    type: 'world-map',
-    icon: 'bi bi-globe2',
-    description: 'Click on countries on the map to identify them correctly. A challenging way to test your world geography.'
-  },
-  {
-    id: 2,
-    name: 'Capitals Quiz',
-    type: 'capitals',
-    icon: 'bi bi-building',
-    description: 'Given a country name, guess its capital. Perfect for learning major world capitals.'
-  },
-  {
-    id: 3,
-    name: 'Flags Quiz',
-    type: 'flags',
-    icon: 'bi bi-flag',
-    description: 'Identify countries by their flags. Test your knowledge of national symbols.'
-  },
-  {
-    id: 4,
-    name: 'Languages Quiz',
-    type: 'languages',
-    icon: 'bi bi-chat-left-text',
-    description: 'Name the languages spoken in each country. Learn about global linguistic diversity.'
-  }
-])
+const groups = [
+  { id: 'map', title: 'Map games' },
+  { id: 'quiz', title: 'Quick quizzes' }
+].map((group) => ({ ...group, games: GAMES.filter((g) => g.group === group.id) }))
 
-const startGame = (type) => {
-  gameStore.setGameType(type)
-}
+const dailyStatus = computed(() => {
+  const today = dateKey()
+  const days = streak(stats.data.daily, today)
+  const played = stats.data.daily[today]?.done
+  const label = played ? 'Done today ✓' : 'Play today’s →'
+  return days ? `${label} · 🔥 ${days}` : label
+})
 </script>
 
 <style scoped>
-.accent-text {
-  color: #00d4ff;
+.accent {
+  color: var(--accent);
+}
+
+.icon {
+  font-size: 2.2rem;
+}
+
+.daily,
+.card-link {
+  display: flex;
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.daily {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  border-color: rgba(34, 211, 238, 0.45);
+  background: linear-gradient(120deg, rgba(34, 211, 238, 0.14), var(--surface) 60%);
+}
+
+.status {
+  color: var(--accent);
   font-weight: 700;
 }
 
-.game-card {
-  transition: all 0.3s ease;
-  border: 1px solid #333;
+.card-link {
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
 }
 
-.game-card:hover {
-  border-color: #00d4ff;
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(0, 212, 255, 0.15);
-}
-
-.accent-btn {
-  border-color: #00d4ff;
-  color: #00d4ff;
-  transition: all 0.3s ease;
-}
-
-.accent-btn:hover {
-  background-color: #00d4ff;
-  color: #000;
-  border-color: #00d4ff;
-}
-
-.game-icon {
-  animation: float 3s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
+.daily:hover,
+.card-link:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
 }
 </style>

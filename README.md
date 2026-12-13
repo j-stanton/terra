@@ -1,148 +1,63 @@
-# GenoQuiz - Geography Quiz Platform
+# GenoQuiz
 
-A modern geography quiz platform built with **Vue 3**, **Vite**, and **Bootstrap 5**.
+A geography game built with **Vue 3**, **Vite**, **Pinia** and **Bootstrap 5**. It runs entirely in the browser: country data, flags and the map are bundled with the app, so there is no backend or third-party API.
 
-## Features
+## Games
 
-✨ **Four Interactive Game Modes:**
-- 🗺️ **World Map Challenge**: Type all countries from an interactive SVG map
-- 🏛️ **Capitals Quiz**: Test your knowledge of world capitals
-- 🚩 **Flags Quiz**: Identify countries by their national flags
-- 🌍 **Languages Quiz**: Name the languages spoken in each country
+| Game | How it works |
+| --- | --- |
+| 📅 Daily Challenge | One country outline a day, six guesses, distance and direction hints, streaks and a shareable result |
+| 🌍 Name Them All | Type every country you can while the map fills in |
+| 📍 Find on Map | Click the named country, three attempts each |
+| 🔦 Mystery Country | Name the highlighted country in five guesses |
+| 🥾 Border Hop | Travel between two countries through land neighbours |
+| 🚩 Flags | Multiple choice or typed |
+| 🏛️ Capitals | Multiple choice or typed |
+| 💬 Languages | Official languages, multiple choice or typed |
+| ⚖️ Size Showdown | Which of two countries is larger? |
 
-🎨 **Modern Dark Theme Design:**
-- Minimalist aesthetic with electric blue accents
-- Responsive Bootstrap 5 components
+Most games can be limited to one region, and the quizzes can replay only the countries you have missed. The **Atlas** page is for studying, and **Stats** shows records and progress. Progress is saved in the browser's local storage.
 
-⚙️ **Advanced State Management:**
-- Pinia store for tracking scores and progress
-- Real-time REST Countries API integration
-- Dynamic game routing
+"Countries" means the 193 UN members plus Vatican City, Palestine, Taiwan and Kosovo.
 
-## Getting Started
+## Development
 
-### Prerequisites
-
-- Node.js 16+ and npm
-
-### Installation
+Requires Node.js 18 or newer.
 
 ```bash
 npm install
+npm run dev      # http://localhost:3000/terra/
+npm test         # game logic
+npm run build    # output in dist/
+npm run preview
 ```
 
-### Development
-
-```bash
-npm run dev
-```
-
-The app will run on `http://localhost:3000`
-
-### Build for Production
-
-```bash
-npm run build
-```
-
-The optimized build will be in the `dist/` directory.
-
-## Project Structure
+## Project layout
 
 ```
-terra/
-├── src/
-│   ├── main.js                 # Entry point
-│   ├── App.vue                 # Root component
-│   ├── router/
-│   │   └── index.js            # Vue Router configuration
-│   ├── stores/
-│   │   └── gameStore.js        # Pinia state management
-│   ├── views/
-│   │   ├── HomeView.vue        # Home page with game selection
-│   │   └── GameView.vue        # Game routing container
-│   ├── components/
-│   │   └── games/              # Individual game components
-│   │       ├── WorldMapGame.vue
-│   │       ├── CapitalsQuiz.vue
-│   │       ├── FlagsQuiz.vue
-│   │       └── LanguagesQuiz.vue
-│   └── assets/
-│       ├── styles/
-│       │   └── theme.css       # Custom theme styles
-│       └── world.svg           # SVG world map
-├── index.html                  # HTML template
-├── vite.config.js              # Vite configuration
-├── package.json                # Dependencies
-└── package-lock.json           # Locked versions
+src/
+  games/         one component per game, plus catalog.js (names and descriptions)
+  components/    map, inputs, flags and shared game screens
+  views/         home, game, atlas and stats pages
+  lib/           pure game logic (answer matching, distance, routes, daily puzzle)
+  data/          countries.json (generated) and its helpers
+  stores/        saved scores and progress
+scripts/         builds countries.json from world-countries and the SVG map
+test/            tests for src/lib and the data
 ```
 
-## How to Play
-
-### World Map Challenge
-- Type country names in the input field
-- Press Enter to submit each country
-- Found countries appear in the list and highlight on the map
-- Features pause/resume functionality and session timer
-
-### Capitals Quiz
-- Match capital cities to their countries
-- 5 random countries per game session
-- Get instant feedback on your answers
-- Build your score with correct answers
-
-### Flags Quiz
-- Identify countries by their national emoji flags
-- Multiple choice options provided
-- 5 random countries per game session
-- Test your flag recognition skills
-
-### Languages Quiz
-- Name one of the languages spoken in each country
-- Accept any correct language from the country's language list
-- 5 random countries per game session
-- Learn about global linguistic diversity
-
-## Technologies
-
-- **Frontend Framework**: Vue 3 (Composition API)
-- **Build Tool**: Vite
-- **State Management**: Pinia
-- **Routing**: Vue Router
-- **UI Framework**: Bootstrap 5
-- **Styling**: Custom CSS
-- **External API**: REST Countries API v3.1
-
-## API Integration
-
-All game data is sourced from the **REST Countries API** (`https://restcountries.com/v3.1/`):
-- CapitalsQuiz: `?fields=name,capital`
-- FlagsQuiz: `?fields=name,flag`
-- LanguagesQuiz: `?fields=name,languages`
-
-No backend server required - fully client-side application.
-
-## Color Palette
-
-- **Dark Background**: `#000000`
-- **Dark Surface**: `#1a1a1a`
-- **Accent Color**: `#00d4ff` (Electric Blue)
-- **Success**: `#28a745`
-- **Error**: `#dc3545`
+After upgrading `world-countries` or changing `src/assets/world.svg`, run `npm run data`.
 
 ## Deployment
 
-### Prerequisites for Deployment
-- Ensure all dependencies are installed: `npm install`
-- Run production build: `npm run build`
-- Test the build locally: `npm run preview`
+Pushing to `main` builds and publishes to GitHub Pages (`.github/workflows/deploy.yml`). The app is served from `/terra/`; change `base` in `vite.config.js` to host it elsewhere. The build copies `index.html` to `404.html` so that links to inner pages work on GitHub Pages.
 
-### Deploy to Azure (Recommended)
+## Credits
 
-Using Azure Static Web Apps or App Service:
-1. Build the project: `npm run build`
-2. Deploy the `dist/` folder to your Azure hosting service
+- Country data: [world-countries](https://github.com/mledoze/countries), licensed under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). `src/data/countries.json` is derived from it and carries the same licence.
+- Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
+- Map: created for the [MapSVG](http://mapsvg.com) plugin.
 
 ## License
 
-MIT
+MIT, except the country data noted above.
