@@ -1,49 +1,33 @@
 <template>
-  <div class="container-fluid px-4">
-    <div class="row mb-4">
-      <div class="col-12">
-        <router-link to="/" class="btn btn-outline-secondary btn-sm">
-          ← Back to Home
-        </router-link>
-      </div>
-    </div>
-
-    <!-- Game Container -->
-    <div class="row justify-content-center">
-      <div class="col-lg-10">
-        <!-- World Map Game -->
-        <WorldMapGame v-if="type === 'world-map'" :key="`map-${gameKey}`" />
-        
-        <!-- Capitals Quiz -->
-        <CapitalsQuiz v-else-if="type === 'capitals'" :key="`capitals-${gameKey}`" />
-        
-        <!-- Flags Quiz -->
-        <FlagsQuiz v-else-if="type === 'flags'" :key="`flags-${gameKey}`" />
-        
-        <!-- Languages Quiz -->
-        <LanguagesQuiz v-else-if="type === 'languages'" :key="`languages-${gameKey}`" />
-      </div>
-    </div>
+  <div class="container">
+    <router-link to="/" class="d-inline-block mb-3">← All games</router-link>
+    <component :is="entry.component" v-bind="entry.props" :key="type" />
   </div>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
-import WorldMapGame from '../components/games/WorldMapGame.vue'
-import CapitalsQuiz from '../components/games/CapitalsQuiz.vue'
-import FlagsQuiz from '../components/games/FlagsQuiz.vue'
-import LanguagesQuiz from '../components/games/LanguagesQuiz.vue'
+import { computed } from 'vue'
+import QuizGame from '../games/QuizGame.vue'
+import NameAllGame from '../games/NameAllGame.vue'
+import FindCountryGame from '../games/FindCountryGame.vue'
+import MysteryCountryGame from '../games/MysteryCountryGame.vue'
+import DailyGame from '../games/DailyGame.vue'
+import SizeShowdownGame from '../games/SizeShowdownGame.vue'
+import BorderHopGame from '../games/BorderHopGame.vue'
 
-const props = defineProps({
-  type: String
-})
+const props = defineProps({ type: { type: String, required: true } })
 
-const gameKey = ref(0)
+const GAMES = {
+  daily: { component: DailyGame },
+  'world-map': { component: NameAllGame },
+  'find-country': { component: FindCountryGame },
+  'country-guesser': { component: MysteryCountryGame },
+  'border-hop': { component: BorderHopGame },
+  flags: { component: QuizGame, props: { kind: 'flags' } },
+  capitals: { component: QuizGame, props: { kind: 'capitals' } },
+  languages: { component: QuizGame, props: { kind: 'languages' } },
+  'size-showdown': { component: SizeShowdownGame }
+}
 
-watch(() => props.type, () => {
-  gameKey.value++
-})
+const entry = computed(() => GAMES[props.type])
 </script>
-
-<style scoped>
-</style>

@@ -1,46 +1,57 @@
 <template>
-  <div id="app" class="bg-dark text-light min-vh-100">
-    <!-- Navigation Bar -->
-    <nav class="navbar navbar-dark bg-black border-bottom border-secondary sticky-top">
-      <div class="container-fluid">
-        <router-link to="/" class="navbar-brand fw-bold">
-          <span class="accent-color">Geno</span>Quiz
-        </router-link>
-        <span class="badge bg-primary" v-if="currentScore">Score: {{ currentScore }}</span>
+  <div class="d-flex flex-column min-vh-100">
+    <nav class="topbar">
+      <div class="container d-flex align-items-center gap-3">
+        <router-link to="/" class="brand me-auto"><span>Geno</span>Quiz</router-link>
+        <router-link to="/game/daily">Daily</router-link>
+        <router-link to="/atlas">Atlas</router-link>
+        <router-link to="/stats">Stats</router-link>
       </div>
     </nav>
 
-    <!-- Main Content -->
-    <main class="py-4">
+    <main class="flex-grow-1 py-4">
       <router-view />
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-black border-top border-secondary text-center py-3 mt-5">
-      <p class="text-muted mb-0">&copy; 2026 GenoQuiz. Test your geography knowledge.</p>
+    <footer class="text-center text-secondary small py-3">
+      Country data from
+      <a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">world-countries</a>
+      (ODbL)
     </footer>
   </div>
 </template>
 
-<script setup>
-import { computed } from 'vue'
-import { useGameStore } from './stores/gameStore'
-
-const gameStore = useGameStore()
-const currentScore = computed(() => gameStore.score)
-</script>
-
 <style scoped>
-.accent-color {
-  color: #00d4ff;
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 0.75rem 0;
+  background: rgba(10, 14, 20, 0.92);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(8px);
 }
 
-:deep(.navbar) {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+.topbar a {
+  color: var(--text);
+  text-decoration: none;
 }
 
-main {
-  background: linear-gradient(135deg, #000000 0%, #121212 100%);
-  min-height: calc(100vh - 200px);
+.topbar a:hover,
+.topbar a.router-link-active:not(.brand) {
+  color: var(--accent);
+}
+
+.brand {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.brand span {
+  color: var(--accent);
+}
+
+footer {
+  border-top: 1px solid var(--line);
 }
 </style>
