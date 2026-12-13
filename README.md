@@ -2,6 +2,8 @@
 
 A geography game built with **Vue 3**, **Vite**, **Pinia** and **Bootstrap 5**. It runs entirely in the browser: country data, flags and the map are bundled with the app, so there is no backend or third-party API.
 
+**Play it at https://j-stanton.github.io/terra/**
+
 ## Games
 
 | Game | How it works |
